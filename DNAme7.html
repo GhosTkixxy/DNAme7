@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced DNA Fingerprint Analyzer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            min-height: 90vh;
+            background: rgba(255, 255, 255, 0.07);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Enhanced Splash Screen */
+        #splash-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0f1a, #0f2027, #152430);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 1.2s ease-out;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .splash-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            max-width: 100%;
+        }
+        
+        .dna-loader {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .dna-loader {
+                width: 150px;
+                height: 150px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .dna-loader {
+                width: 120px;
+                height: 120px;
+            }
+        }
+        
+        .dna-strand {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top: 2px solid #4facfe;
+            border-bottom: 2px solid #00f2fe;
+            animation: rotate 3s linear infinite;
+            filter: drop-shadow(0 0 8px #4facfe);
+        }
+        
+        .dna-strand:nth-child(2) {
+            animation-delay: 0.2s;
+            border-top: 2px solid #ff6b6b;
+            border-bottom: 2px solid #ff9a3c;
+            filter: drop-shadow(0 0 8px #ff6b6b);
+        }
+        
+        .dna-strand:nth-child(3) {
+            animation-delay: 0.4s;
+            border-top: 2px solid #43e97b;
+            border-bottom: 2px solid #38f9d7;
+            filter: drop-shadow(0 0 8px #43e97b);
+        }
+        
+        .dna-nodes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: rotateReverse 3s linear infinite;
+        }
+        
+        .node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 0 15px #00f2fe, 0 0 25px #00f2fe;
+        }
+        
+        @media (max-width: 480px) {
+            .node {
+                width: 10px;
+                height: 10px;
+            }
+        }
+        
+        .node:nth-child(2) {
+            background: #ff6b6b;
+            box-shadow: 0 0 15px #ff6b6b, 0 0 25px #ff6b6b;
+        }
+        
+        .node:nth-child(3) {
+            background: #43e97b;
+            box-shadow: 0 0 15px #43e97b, 0 0 25px #43e97b;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes rotateReverse {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(-360deg); }
+        }
+        
+        .app-name {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px rgba(79, 172, 254, 0.7);
+            letter-spacing: 1.5px;
+            background: linear-gradient(to right, #4facfe, #00f2fe, #43e97b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+        
+        @media (max-width: 768px) {
+            .app-name {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .app-name {
+                font-size: 1.7rem;
+                margin-bottom: 10px;
+            }
+        }
+        
+        .app-tagline {
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 90%;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            .app-tagline {
+                font-size: 1.1rem;
+                margin-bottom: 25px;
+            }
+        }
+        @media (max-width: 768px) {
+            .app-tagline {
+                font-size: 1.1rem;
+                margin-bottom: 25px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .app-tagline {
+                font-size: 1rem;
+                margin-bottom: 20px;
+            }
+        }
+        
+        .progress-container {
+            width: 100%;
+            max-width: 400px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4facfe, #00f2fe, #43e97b);
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(79, 172, 254, 0.6);
+        }
+        
+        .loading-text {
+            color: white;
+            margin-top: 20px;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 480px) {
+            .loading-text {
+                font-size: 1rem;
+            }
+        }
+        
+        .loading-dots {
+            display: flex;
+            margin-left: 8px;
+        }
+        
+        .dot {
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .dot:nth-child(2) {
+            animation-delay: 0.5s;
+        }
+        
+        .dot:nth-child(3) {
+            animation-delay: 1s;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+        
+        /* Enhanced Main App */
+        #main-app {
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            #main-app {
+                padding: 15px;
+            }
+        }
+        
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 768px) {
+            .app-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.3rem;
+            }
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: #4facfe;
+            font-size: 1.8rem;
+            text-shadow: 0 0 10px rgba(79, 172, 254, 0.7);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        @media (max-width: 480px) {
+            .nav-links {
+                gap: 10px;
+            }
+        }
+        
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+        
+        @media (max-width: 480px) {
+            .nav-links a {
+                padding: 6px 10px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        .nav-links a:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .app-content {
+            display: flex;
+            flex: 1;
+            gap: 20px;
+            overflow: hidden;
+            flex-direction: row;
+        }
+        
+        @media (max-width: 1024px) {
+            .app-content {
+                flex-direction: column;
+            }
+        }
+        
+        .input-section, .results-section {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            min-height: 500px;
+        }
+        
+        @media (max-width: 768px) {
+            .input-section, .results-section {
+                padding: 15px;
+            }
+        }
+        
+        .section-title {
+            color: white;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+        }
+        
+        @media (max-width: 480px) {
+            .section-title {
+                font-size: 1.2rem;
+                margin-bottom: 15px;
+            }
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            color: #4facfe;
+        }
+        
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.25);
+            border-radius: 18px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            background: rgba(255, 255, 255, 0.03);
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .upload-area {
+                padding: 20px;
+            }
+        }
+        
+        .upload-area:hover {
+            border-color: rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .upload-icon {
+            font-size: 3rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 15px;
+        }
+        
+        @media (max-width: 480px) {
+            .upload-icon {
+                font-size: 2.5rem;
+            }
+        }
+        
+        .upload-text {
+            color: rgba(255, 255, 255, 0.8);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 480px) {
+            .upload-text {
+                font-size: 0.95rem;
+                margin-bottom: 15px;
+            }
+        }
+        
+        .btn {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            box-shadow: 0 5px 15px rgba(0, 242, 254, 0.3);
+            white-space: nowrap;
+        }
+        
+        @media (max-width: 480px) {
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.95rem;
+            }
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 242, 254, 0.5);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .results-placeholder {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.2rem;
+            flex-direction: column;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        @media (max-width: 480px) {
+            .results-placeholder {
+                font-size: 1.1rem;
+                padding: 15px;
+            }
+        }
+        
+        .dna-visualization {
+            width: 100%;
+            height: 200px;
+            position: relative;
+            margin: 20px 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            overflow: hidden;
+            padding: 15px;
+        }
+        
+        @media (max-width: 480px) {
+            .dna-visualization {
+                height: 180px;
+                padding: 12px;
+                margin: 15px 0;
+            }
+        }
+        
+        .dna-sequence {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            color: white;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            max-height: 170px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        @media (max-width: 480px) {
+            .dna-sequence {
+                font-size: 0.85rem;
+                padding: 12px;
+            }
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 480px) {
+            .action-buttons {
+                gap: 10px;
+                justify-content: center;
+            }
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .stats-container {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        @media (max-width: 480px) {
+            .stats-container {
+                gap: 10px;
+            }
+        }
+        .stat-box {
+            flex: 1;
+            min-width: 100px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        @media (max-width: 480px) {
+            .stat-box {
+                min-width: 80px;
+                padding: 10px;
+            }
+        }
+        
+        .stat-value {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 8px 0;
+        }
+        
+        @media (max-width: 480px) {
+            .stat-value {
+                font-size: 1.3rem;
+            }
+        }
+        
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+        
+        @media (max-width: 480px) {
+            .stat-label {
+                font-size: 0.8rem;
+            }
+        }
+        
+        .fingerprint-scan {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        @media (max-width: 480px) {
+            .fingerprint-scan {
+                width: 120px;
+                height: 120px;
+            }
+        }
+        
+        .fingerprint-icon {
+            font-size: 6rem;
+            color: rgba(255, 255, 255, 0.2);
+        }
+        
+        @media (max-width: 480px) {
+            .fingerprint-icon {
+                font-size: 5rem;
+            }
+        }
+        
+        .scan-animation {
+            position: absolute;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(to bottom, 
+                rgba(79, 172, 254, 0.8), 
+                rgba(0, 242, 254, 0.8));
+            border-radius: 5px;
+            box-shadow: 0 0 15px rgba(79, 172, 254, 0.8);
+            animation: scan 3s infinite;
+        }
+        
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        /* Mobile menu toggle */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .menu-toggle {
+                display: block;
+            }
+            
+            .nav-links {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                gap: 10px;
+                margin-top: 15px;
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+        }
+        
+        /* Orientation warning for mobile */
+        .orientation-warning {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .orientation-warning i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #ff6b6b;
+        }
+        
+        @media (max-width: 768px) and (orientation: landscape) {
+            .orientation-warning {
+                display: flex;
+            }
+        }
+        
+        /* New functionality styles */
+        .sample-selector {
+            margin: 20px 0;
+            width: 100%;
+        }
+        
+        .sample-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        
+        .sample-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .sample-btn:hover {
+            background: rgba(79, 172, 254, 0.3);
+        }
+        
+        .sample-btn.active {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            box-shadow: 0 0 10px rgba(79, 172, 254, 0.5);
+        }
+        
+        .analysis-results {
+            display: none;
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 15px;
+        }
+        
+        .result-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .result-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .result-value {
+            color: white;
+            font-size: 1.1rem;
+        }
+        
+        .match-visualization {
+            height: 120px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .match-bar {
+            height: 20px;
+            background: linear-gradient(90deg, #ff6b6b, #ff9a3c, #43e97b);
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+        }
+        
+        .match-value {
+            position: absolute;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .history-panel {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #0f2027;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.5s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+        }
+        
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Enhanced Splash Screen -->
+        <div id="splash-screen">
+            <div class="splash-content">
+                <div class="dna-loader">
+                    <div class="dna-strand"></div>
+                    <div class="dna-strand"></div>
+                    <div class="dna-strand"></div>
+                    <div class="dna-nodes">
+                        <div class="node"></div>
+                        <div class="node"></div>
+                        <div class="node"></div>
+                    </div>
+                </div>
+                <h1 class="app-name">DNA FINGERPRINT ANALYZER</h1>
+                <p class="app-tagline">Advanced genomic sequencing and biometric identification system</p>
+                <div class="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <p class="loading-text">Initializing biometric algorithms<span class="loading-dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span></p>
+            </div>
+        </div>
+        
+        <!-- Enhanced Main Application -->
+        <div id="main-app">
+            <div class="app-header">
+                <div class="logo">
+                    <i class="fas fa-dna"></i>
+                    <span>DNA FINGERPRINT ANALYZER</span>
+                </div>
+                <button class="menu-toggle" id="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="nav-links" id="nav-links">
+                    <a href="#"><i class="fas fa-home"></i> Home</a>
+                    <a href="#"><i class="fas fa-chart-bar"></i> Analysis</a>
+                    <a href="#"><i class="fas fa-database"></i> Database</a>
+                    <a href="#"><i class="fas fa-cog"></i> Settings</a>
+                </div>
+            </div>
+            
+            <div class="app-content">
+                <div class="input-section">
+                    <h2 class="section-title"><i class="fas fa-dna"></i> DNA Sample Input</h2>
+                    
+                    <div class="sample-selector">
+                        <p style="color: rgba(255, 255, 255, 0.8); margin-bottom: 10px;">Select a sample DNA sequence:</p>
+                        <div class="sample-buttons">
+                            <button class="sample-btn active" data-sample="human">Human</button>
+                            <button class="sample-btn" data-sample="animal">Animal</button>
+                            <button class="sample-btn" data-sample="plant">Plant</button>
+                            <button class="sample-btn" data-sample="synthetic">Synthetic</button>
+                        </div>
+                    </div>
+                    
+                    <div class="upload-area" id="upload-area">
+                        <i class="upload-icon fas fa-file-medical-alt"></i>
+                        <p class="upload-text">Drag & drop your DNA sequence file here or click to browse<br>Supported formats: FASTA, GENBANK, PLAIN TEXT</p>
+                        <button class="btn"><i class="fas fa-upload"></i> Select File</button>
+                    </div>
+                    
+                    <div class="stats-container">
+                        <div class="stat-box">
+                            <div class="stat-label">Sequence Length</div>
+                            <div class="stat-value" id="sequence-length">0 bp</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">GC Content</div>
+                            <div class="stat-value" id="gc-content">0%</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Patterns Found</div>
+                            <div class="stat-value" id="patterns-found">0</div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn" id="analyze-btn"><i class="fas fa-search"></i> Analyze DNA</button>
+                        <button class="btn btn-secondary" id="clear-btn"><i class="fas fa-broom"></i> Clear</button>
+                        <button class="btn btn-secondary" id="help-btn"><i class="fas fa-question-circle"></i> Help</button>
+                    </div>
+                    
+                    <div class="history-panel" id="history-panel">
+                        <div class="history-item">No analysis history yet</div>
+                    </div>
+                </div>
+                
+                <div class="results-section">
+                    <h2 class="section-title"><i class="fas fa-fingerprint"></i> Analysis Results</h2>
+                    <div class="dna-visualization">
+                        <div class="dna-sequence" id="dna-sequence">
+                            > Sample DNA Sequence<br>
+                            ATGGTGCATCTGACTCCTGAGGAGAAGTCTGCCGTTACTGCCCTGTGGGGCAAGGTGAACGTGGATGAAGTTGGTGGTGAGGCCCTGGGCAGGTTGGTATCAAGGTTACAAGACAGGTTTAAGGAGACCAATAGAAACTGGGCATGTGGAGACAGAGAAGACTCTTGGGTTTCTGATAGGCACTGACTCTCTCTGCCTATTGGTCTATTTTCCCACCCTTAGGCTGCTGGTGGTCTACCCTTGGACCCAGAGGTTCTTTGAGTCCTTTGGGGATCTGTCCACTCCTGATGCAGTTATGGGCAACCCTAAGGTGAAGGCTCATGGCAAGAAAGTGCTCGGTGCCTTTAGTGATGGCCTGGCTCACCTGGACAACCTCAAGGGCACCTTTGCCACACTGAGTGAGCTGCACTGTGACAAGCTGCACGTGGATCCTGAGAACTTCAGGGTGAGTCTATGGGACCCTTGATGTTTTCTTTCCCCTTCTTTTCTATGGTTAAGTTCATGTCATAGGAAGGGGAGAAGTAACAGGGTACAGTTTAGAATGGGAAACAGACGAATGATTGCATCAGTGTGGAAGTCTCAGGATCGTTTTAGTTTCTTTTATTTGCTGTTCATAACAATTGTTTTCTTTTGTTTAATTCTTGCTTTCTTTTTTTTTCTTCTCCGCAATTTTTACTATTATACTTAATGCCTTAACATTGTGTATAACAAAAGGAAATATCTCTGAGATACATTAAGTAACTTAAAAAAAAACTTTACACAGTCTGCCTAGTACATTACTATTTGGAATATATGTGTGCTTATTTGCATATTCATAATCTCCCTACTTTATTTTCTTTTATTTTTAATTGATACATAATCATTATACATATTTATGGGTTAAAGTGTAATGTTTTAATATGTGTACACATATTGACCAAATCAGGGTAATTTTGCATTTGTAATTTTAAAAAATGCTTTCTTCTTTTAATATACTTTTTTGTTTATCTTATTTCTAATACTTTCCCTAATCTCTTTCTTTCAGGGCAATAATGATACAATGTATCATGCCTCTTTGCACCATTCTAAAGAATAACAGTGATAATTTCTGGGTTAAGGCAATAGCAATATCTCTGCATATAAATATTTCTGCATATAAATTGTAACTGATGTAAGAGGTTTCATATTGCTAATAGCAGCTACAATCCAGCTACCATTCTGCTTTTATTTTATGGTTGGGTAAGG
+                        </div>
+                    </div>
+                    
+                    <div class="match-visualization" id="match-visualization">
+                        <div class="match-bar" id="match-bar" style="width: 0%"></div>
+                        <div class="match-value" id="match-value">0%</div>
+                    </div>
+                    
+                    <div class="analysis-results" id="analysis-results">
+                        <div class="result-item">
+                            <div class="result-label">Species Identification</div>
+                            <div class="result-value" id="species-result">Homo sapiens</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Confidence Level</div>
+                            <div class="result-value" id="confidence-result">98.7%</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Unique Markers</div>
+                            <div class="result-value" id="markers-result">14 identified</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Database Match</div>
+                            <div class="result-value" id="database-result">3 close matches found</div>
+                        </div>
+                    </div>
+                    
+                    <div class="fingerprint-scan">
+                        <i class="fas fa-fingerprint fingerprint-icon"></i>
+                        <div class="scan-animation"></div>
+                    </div>
+                    
+                    <div class="results-placeholder" id="results-placeholder">
+                        <i class="fas fa-microscope" style="font-size: 3rem; margin-bottom: 15px; color: rgba(255, 255, 255, 0.3);"></i>
+                        <span>Upload DNA sample to begin analysis</span>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn" id="report-btn"><i class="fas fa-file-pdf"></i> Generate Report</button>
+                        <button class="btn btn-secondary" id="export-btn"><i class="fas fa-download"></i> Export Results</button>
+                        <button class="btn btn-secondary" id="share-btn"><i class="fas fa-share-alt"></i> Share</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="orientation-warning">
+        <i class="fas fa-rotate"></i>
+        <h2>Please rotate your device</h2>
+        <p>For the best experience, please use your device in portrait mode.</p>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i> Analysis completed successfully!
+    </div>
+    <script>
+        // Simulate loading process
+        document.addEventListener('DOMContentLoaded', function() {
+            const progressBar = document.getElementById('progress-bar');
+            const splashScreen = document.getElementById('splash-screen');
+            const mainApp = document.getElementById('main-app');
+            const uploadArea = document.getElementById('upload-area');
+            const menuToggle = document.getElementById('menu-toggle');
+            const navLinks = document.getElementById('nav-links');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const helpBtn = document.getElementById('help-btn');
+            const reportBtn = document.getElementById('report-btn');
+            const exportBtn = document.getElementById('export-btn');
+            const shareBtn = document.getElementById('share-btn');
+            const sampleBtns = document.querySelectorAll('.sample-btn');
+            const notification = document.getElementById('notification');
+            const resultsPlaceholder = document.getElementById('results-placeholder');
+            const analysisResults = document.getElementById('analysis-results');
+            const matchBar = document.getElementById('match-bar');
+            const matchValue = document.getElementById('match-value');
+            const historyPanel = document.getElementById('history-panel');
+            
+            // Mobile menu toggle
+            menuToggle.addEventListener('click', function() {
+                navLinks.classList.toggle('active');
+            });
+            
+            let progress = 0;
+            const loadingText = document.querySelector('.loading-text');
+            const messages = [
+                "Initializing biometric algorithms",
+                "Loading genomic databases",
+                "Calibrating sequence analyzers",
+                "Preparing visualization tools",
+                "Starting fingerprint recognition"
+            ];
+            let messageIndex = 0;
+            
+            const interval = setInterval(() => {
+                progress += Math.random() * 8;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    
+                    // Complete loading and show main app
+                    setTimeout(() => {
+                        splashScreen.style.opacity = '0';
+                        setTimeout(() => {
+                            splashScreen.style.display = 'none';
+                            mainApp.style.display = 'flex';
+                        }, 1200);
+                    }, 800);
+                }
+                progressBar.style.width = progress + '%';
+                
+                // Change loading message every 20% progress
+                if (progress > (messageIndex + 1) * 20) {
+                    messageIndex++;
+                    if (messageIndex < messages.length) {
+                        loadingText.innerHTML = messages[messageIndex] + '<span class="loading-dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></span>';
+                    }
+                }
+            }, 300);
+            
+            // Upload area interaction
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'rgba(79, 172, 254, 0.8)';
+                this.style.backgroundColor = 'rgba(79, 172, 254, 0.1)';
+            });
+            
+            uploadArea.addEventListener('dragleave', function() {
+                this.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+                this.style.backgroundColor = 'rgba(255, 255, 255, 0.03)';
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = 'rgba(79, 172, 254, 0.8)';
+                this.style.backgroundColor = 'rgba(79, 172, 254, 0.1)';
+                
+                // Simulate file processing
+                simulateAnalysis();
+            });
+            
+            uploadArea.addEventListener('click', function() {
+                simulateAnalysis();
+            });
+            
+            // Sample selection
+            sampleBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    sampleBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const sampleType = this.getAttribute('data-sample');
+                    updateSampleInfo(sampleType);
+                });
+            });
+            
+            // Analyze button
+            analyzeBtn.addEventListener('click', function() {
+                simulateAnalysis();
+            });
+            
+            // Clear button
+            clearBtn.addEventListener('click', function() {
+                resetAnalysis();
+            });
+            
+            // Help button
+            helpBtn.addEventListener('click', function() {
+                showNotification('Help guide opened in new tab');
+            });
+            
+            // Report button
+            reportBtn.addEventListener('click', function() {
+                showNotification('PDF report generated successfully');
+            });
+            
+            // Export button
+            exportBtn.addEventListener('click', function() {
+                showNotification('Data exported to CSV format');
+            });
+            
+            // Share button
+            shareBtn.addEventListener('click', function() {
+                showNotification('Share options displayed');
+            });
+            
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!menuToggle.contains(e.target) && !navLinks.contains(e.target) && navLinks.classList.contains('active')) {
+                    navLinks.classList.remove('active');
+                }
+            });
+            
+            // Function to simulate analysis
+            function simulateAnalysis() {
+                const uploadIcon = uploadArea.querySelector('.upload-icon');
+                const uploadText = uploadArea.querySelector('.upload-text');
+                
+                uploadText.innerHTML = 'Processing DNA sequence...';
+                uploadIcon.className = 'upload-icon fas fa-cog fa-spin';
+                
+                // Update stats
+                document.getElementById('sequence-length').textContent = '3,542 bp';
+                document.getElementById('gc-content').textContent = '42.3%';
+                document.getElementById('patterns-found').textContent = '18';
+                
+                setTimeout(() => {
+                    uploadText.innerHTML = 'Analysis complete. Identifying fingerprint...';
+                    
+                    setTimeout(() => {
+                        uploadText.innerHTML = 'DNA sample loaded successfully.';
+                        uploadIcon.className = 'upload-icon fas fa-dna';
+                        uploadIcon.style.color = '#4facfe';
+                        
+                        // Show results
+                        resultsPlaceholder.style.display = 'none';
+                        analysisResults.style.display = 'block';
+                        
+                        // Animate match percentage
+                        animateMatchPercentage(96.7);
+                        
+                        // Update history
+                        addToHistory('Human DNA analyzed - 96.7% match');
+                        
+                        // Show notification
+                        showNotification('Analysis completed successfully!');
+                    }, 1500);
+                }, 2000);
+            }
+            
+            // Function to reset analysis
+            function resetAnalysis() {
+                document.getElementById('sequence-length').textContent = '0 bp';
+                document.getElementById('gc-content').textContent = '0%';
+                document.getElementById('patterns-found').textContent = '0';
+                
+                const uploadText = uploadArea.querySelector('.upload-text');
+                const uploadIcon = uploadArea.querySelector('.upload-icon');
+                
+                uploadText.innerHTML = 'Drag & drop your DNA sequence file here or click to browse<br>Supported formats: FASTA, GENBANK, PLAIN TEXT';
+                uploadIcon.className = 'upload-icon fas fa-file-medical-alt';
+                uploadIcon.style.color = 'rgba(255, 255, 255, 0.5)';
+                
+                uploadArea.style.borderColor = 'rgba(255, 255, 255, 0.25)';
+                uploadArea.style.backgroundColor = 'rgba(255, 255, 255, 0.03)';
+                
+                resultsPlaceholder.style.display = 'flex';
+                analysisResults.style.display = 'none';
+                
+                animateMatchPercentage(0);
+                
+                showNotification('Analysis cleared');
+            }
+            
+            // Function to animate match percentage
+            function animateMatchPercentage(finalValue) {
+                let currentValue = 0;
+                const interval = setInterval(() => {
+                    currentValue += 1;
+                    matchBar.style.width = currentValue + '%';
+                    matchValue.textContent = currentValue + '%';
+                    
+                    if (currentValue >= finalValue) {
+                        clearInterval(interval);
+                        matchBar.style.width = finalValue + '%';
+                        matchValue.textContent = finalValue + '%';
+                    }
+                }, 20);
+            }
+            
+            // Function to show notification
+            function showNotification(message) {
+                notification.innerHTML = '<i class="fas fa-check-circle"></i> ' + message;
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Function to update sample info
+            function updateSampleInfo(sampleType) {
+                let sequenceLength, gcContent, patterns;
+                
+                switch(sampleType) {
+                    case 'human':
+                        sequenceLength = '3,542 bp';
+                        gcContent = '42.3%';
+                        patterns = '18';
+                        break;
+                    case 'animal':
+                        sequenceLength = '2,876 bp';
+                        gcContent = '38.7%';
+                        patterns = '12';
+                        break;
+                    case 'plant':
+                        sequenceLength = '4,231 bp';
+                        gcContent = '45.1%';
+                        patterns = '22';
+                        break;
+                    case 'synthetic':
+                        sequenceLength = '1,958 bp';
+                        gcContent = '51.2%';
+                        patterns = '8';
+                        break;
+                }
+                
+                document.getElementById('sequence-length').textContent = sequenceLength;
+                document.getElementById('gc-content').textContent = gcContent;
+                document.getElementById('patterns-found').textContent = patterns;
+                
+                showNotification('Sample changed to ' + sampleType);
+            }
+            
+            // Function to add to history
+            function addToHistory(text) {
+                if (historyPanel.querySelector('.history-item').textContent === 'No analysis history yet') {
+                    historyPanel.innerHTML = '';
+                }
+                
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                historyItem.innerHTML = '<i class="fas fa-history"></i> ' + new Date().toLocaleTimeString() + ' - ' + text;
+                
+                historyPanel.prepend(historyItem);
+                
+                // Keep only 5 history items
+                if (historyPanel.children.length > 5) {
+                    historyPanel.removeChild(historyPanel.lastChild);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
